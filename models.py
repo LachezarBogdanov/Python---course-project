@@ -14,3 +14,19 @@ class Car:
     def car_age(self):
         return 2026 - self.year
         
+    def to_dict(self):
+        return {
+            "brand": self.brand,
+            "model": self.model,
+            "year": self.year,
+            "price": self.price
+        }
+    
+    @classmethod
+    def from_dict(cls, data):
+        return cls(
+            data["brand"],
+            data["model"],
+            data["year"],
+            data["price"]
+        )

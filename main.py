@@ -1,18 +1,79 @@
+import json
 from models import Car
+
+FILE_NAME = "cars.json"
 
 cars = []
 
+
+def load_cars():
+    global cars
+    try:
+        with open(FILE_NAME, "r") as f:
+            data = json.load(f)
+            cars = [Car.from_dict(car) for car in data]
+    except FileNotFoundError:
+        cars = []
+
+
+def save_cars():
+    with open(FILE_NAME, "w") as f:
+        json.dump([car.to_dict() for car in cars], f, indent=4)
+
+
+def show_cars():
+    if not cars:
+        print("Няма коли.")
+        return
+
+    for i, car in enumerate(cars):
+        print(f"{i}. ", end="")
+        car.show_info()
+
+
+def search_by_brand():
+    brand = input("Въведи марка за търсене: ").lower()
+
+    found = [car for car in cars if car.brand.lower() == brand]
+
+    if not found:
+        print("Няма намерени коли.")
+    else:
+        for car in found:
+            car.show_info()
+
+
+def delete_car():
+    show_cars()
+
+    try:
+        index = int(input("Въведи индекс за изтриване: "))
+
+        if 0 <= index < len(cars):
+            removed = cars.pop(index)
+            print("Изтрита кола:")
+            removed.show_info()
+        else:
+            print("Невалиден индекс!")
+
+    except ValueError:
+        print("Грешен вход!")
+
+
+load_cars()
+
 while True:
-    print("\n======= CAR DEALERSHIP ======")
+    print("\n===== CAR DEALERSHIP =====")
     print("1. Добави кола")
-    print("2. Покажи всички коли")
-    print("3. Скъпи коли")
-    print("4. Сортирай по цена")
-    print("5. Изход")
+    print("2. Покажи всички")
+    print("3. Търсене по марка")
+    print("4. Изтриване на кола")
+    print("5. Сортиране по цена")
+    print("6. Изход")
 
-    choise = input("Избери опция: ")
+    choice = input("Избор: ")
 
-    if choise == "1":
+    if choice == "1":
         brand = input("Марка: ")
         model = input("Модел: ")
 
@@ -20,44 +81,31 @@ while True:
             year = int(input("Година: "))
             price = float(input("Цена: "))
         except ValueError:
-            print("Невалидни данни!")
+            print("Грешни данни!")
             continue
 
-        car = Car(brand, model, year, price)
-        cars.append(car)
+        cars.append(Car(brand, model, year, price))
+        save_cars()
+        print("Добавено успешно!")
 
-        print("Колата е добавена успешно!")
+    elif choice == "2":
+        show_cars()
 
-    elif choise == "2":
-        if len(cars) == 0:
-            print("Няма добавени коли.")
-        else:
-            for car in cars:
-                car.show_info()
+    elif choice == "3":
+        search_by_brand()
 
-    elif choise == "3":
-        expensive_cars = []
+    elif choice == "4":
+        delete_car()
+        save_cars()
 
-        for car in cars:
-            if car.is_expensive():
-                expensive_cars.append(car)
+    elif choice == "5":
+        cars.sort(key=lambda x: x.price)
+        print("Сортирано!")
+        show_cars()
 
-        if len(expensive_cars) == 0:
-            print("Няма скъпи коли.")
-        else:
-            print("\nСкъпи коли")
-            for car in expensive_cars:
-                car.show_info()
-
-    elif choise == "4":
-        sorted_cars = sorted(cars, key=lambda x: x.price)
-
-        print("\nКоли сортирани по цена:")
-        for car in sorted_cars:
-            car.show_info()
-
-    elif choise == "5":
-        print("Изход от програмата...")
+    elif choice == "6":
+        save_cars()
+        print("Изход...")
         break
 
     else:

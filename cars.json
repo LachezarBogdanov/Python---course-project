@@ -1,0 +1,14 @@
+[
+    {
+        "brand": "Mercedes-Benz",
+        "model": "W211",
+        "year": 2008,
+        "price": 5500.0
+    },
+    {
+        "brand": "BMW",
+        "model": "440i",
+        "year": 2013,
+        "price": 10000.0
+    }
+]
